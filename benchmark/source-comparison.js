@@ -1,5 +1,5 @@
 // Use fixed paired populations; rank the observed metric without ownership boosts.
-import {setWordComparison, toolName} from './word-comparison.js';
+import {setWordComparison, toolName} from './word-comparison.js?v=7a30a55';
 import {sentenceSuite} from './sentence-comparison.js';
 
 const $=id=>document.getElementById(id);
