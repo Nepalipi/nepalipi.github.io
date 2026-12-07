@@ -75,7 +75,7 @@ export function setWordComparison(suite,providers,cases){
     return {c,index,search};
   });
   const header=make('tr');header.append(make('th',suite.kind==='sentence'?'Expected sentence':'Expected spelling'));
-  for(const tool of tools){const th=make('th');th.dataset.source=tool.id;th.append(make('strong',tool.label),make('small',tool.version));header.append(th);}
+  for(const tool of tools){const th=make('th');th.dataset.source=tool.id;th.append(make('strong',tool.label),make('small',tool.methodLabel?tool.version+' · '+tool.methodLabel:tool.version));header.append(th);}
   for(const th of header.children)th.scope='col';
   $('word-grid-head').replaceChildren(header);render();
   if(firstLoad&&location.hash==='#words')requestAnimationFrame(()=>$('words').scrollIntoView({block:'start'}));

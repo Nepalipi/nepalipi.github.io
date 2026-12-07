@@ -138,13 +138,6 @@ summary { cursor: pointer; user-select: none; }
 .benchmark-invite { margin: 18px 0; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--line); background: var(--field); }
 .benchmark-invite h2 { margin: 0; font-size: 19px; font-weight: 600; font-synthesis: weight; }
 .benchmark-invite p { max-width: 65ch; margin: 6px 0 13px; color: var(--muted); font-size: 14px; }
-.submission-table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-.submission-table caption { padding: 10px 0; text-align: left; font-weight: 600; }
-.submission-table :is(th, td) { padding: 8px; border-bottom: 1px solid var(--table-grid); text-align: right; }
-.submission-table th:first-child { text-align: left; }
-.submission-table thead th { background: var(--header-bg); }
-.submission-table tbody th { font-weight: 400; }
-
 .benchmark-invite-links { display: grid; justify-items: start; gap: 8px; font-size: 14px; }
 .benchmark-invite-links a:first-child { font-weight: 600; font-synthesis: weight; }
 .disclosure { margin-top: 14px; padding: 0 24px; background: var(--surface); scroll-margin-top: 20px; }
