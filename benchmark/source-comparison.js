@@ -1,5 +1,5 @@
 // Use fixed paired populations; rank the observed metric without ownership boosts.
-import {setWordComparison} from './word-comparison.js';
+import {setWordComparison, toolName} from './word-comparison.js';
 import {sentenceSuite} from './sentence-comparison.js';
 
 const $=id=>document.getElementById(id);
@@ -29,7 +29,7 @@ for(const set of suites){
       const result=sentence?entry.sentenceScores[method]:entry.wordScores[set.id];
       set.providers.push({
         id,label:'NepType · '+entry.label,version:'0.1.7',candidates:sentence?1:5,
-        methodLabel,source:'https://github.com/Nepalipi/transliteration-benchmark/issues/1',
+        methodLabel,website:'https://neptype.com/',source:'https://github.com/Nepalipi/transliteration-benchmark/issues/1',
         configuration:'Run 6 December 2026 on benchmark v1.1.0. The public sets informed development. '+(method==='editor'?'Direct engine document API.':sentence?'Isolated-word composition.':'First five distinct suggestions scored.'),
       });
       set.observations[id]={
@@ -106,7 +106,7 @@ function renderTable(){
     if(score&&score[metric]!==last){rank=i+1;last=score[metric];}
     tr.append(make('td',score?String(rank):'—','source-rank'));
     const name=make('th');name.scope='row';
-    name.append(make('strong',p.label),make('span',compact?(s.kind==='sentence'?(p.methodLabel?'0.1.7 · '+p.methodLabel:p.mode==='editor'?'Editor typing':'Word composition'):(p.kind==='External cloud snapshot'?'Saved snapshot':p.version)):p.version+' · '+(p.id==='current'?'Latest recorded engine':p.kind)));
+    name.append(toolName(p),make('span',compact?(s.kind==='sentence'?(p.methodLabel?'0.1.7 · '+p.methodLabel:p.mode==='editor'?'Editor typing':'Word composition'):(p.kind==='External cloud snapshot'?'Saved snapshot':p.version)):p.version+' · '+(p.id==='current'?'Latest recorded engine':p.kind)));
     const observed=make('small',o.observedLabel??(o.observedAt?'Observed '+observedRange(o):'No capture for this set'));
     if(o.observedAt){const time=make('time',observed.textContent);time.dateTime=o.observedAt;observed.replaceChildren(time);}
     name.append(observed);tr.append(name);
