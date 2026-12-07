@@ -4,10 +4,11 @@ import {sentenceSuite} from './sentence-comparison.js';
 
 const $=id=>document.getElementById(id);
 const compact=document.body.dataset.comparison==='compact';
-const [{default:data},{default:sentences},{default:nepType}]=await Promise.all([
+const [{default:data},{default:sentences},{default:nepType},{default:transliterationLM}]=await Promise.all([
   import(compact?'./large-comparison-2.4.8-v2.js':'./source-comparison-2.4.8-v2.js'),
   compact?import('./long-sentences-2.4.8-v2.js'):Promise.resolve({default:null}),
-  compact?import('./neptype-0.1.7-v1.js'):Promise.resolve({default:[]})
+  compact?import('./neptype-0.1.7-v1.js'):Promise.resolve({default:[]}),
+  compact?import('./transliterationlm-v1.js'):Promise.resolve({default:[]})
 ]).catch(error=>{
   const status=$('benchmark-status');
   if(status){
@@ -18,23 +19,32 @@ const [{default:data},{default:sentences},{default:nepType}]=await Promise.all([
   throw error;
 });
 const suites=sentences?[...data.suites,sentenceSuite(sentences)]:data.suites;
+const published=[
+  {id:'neptype',label:'NepType',version:'0.1.7',entries:nepType,website:'https://neptype.com/',
+    source:'https://github.com/Nepalipi/transliteration-benchmark/issues/1',observedLabel:'Observed 6 Dec 2026',
+    configuration:'Benchmark v1.1.0. The public sets informed development.'},
+  {id:'transliterationlm',label:'TransliterationLM',version:'Deployment snapshot',entries:transliterationLM,
+    website:'https://transliterationlm.pages.dev/#write',source:'https://transliterationlm.pages.dev/#write',
+    observedLabel:'Observed 7 Dec 2026',
+    configuration:'Benchmark v1.1.0. Deployed worker and model files pinned by SHA-256. Training exposure is unknown.'},
+];
 for(const set of suites){
-  if(!nepType.length)break;
+  if(!compact)break;
   const sentence=set.kind==='sentence';
   set.providers=[...(set.providers??data.providers)];
-  for(const entry of nepType){
-    const methods=sentence?[['word-composition','Word composition'],['editor','Engine document conversion']]:[['words','']];
+  for(const {id:tool,label,version,entries,website,source,observedLabel,configuration} of published)for(const entry of entries){
+    const methods=sentence?Object.keys(entry.sentenceScores).map(method=>
+      [method,method==='editor'?'Engine document conversion':'Word composition']):[['words','']];
     for(const [method,methodLabel] of methods){
-      const id='neptype-'+entry.key+'-'+method;
+      const id=tool+'-'+entry.key+'-'+method;
       const result=sentence?entry.sentenceScores[method]:entry.wordScores[set.id];
       set.providers.push({
-        id,label:'NepType · '+entry.label,version:'0.1.7',candidates:sentence?1:5,
-        methodLabel,website:'https://neptype.com/',source:'https://github.com/Nepalipi/transliteration-benchmark/issues/1',
-        configuration:'Run 6 December 2026 on benchmark v1.1.0. The public sets informed development. '+(method==='editor'?'Direct engine document API.':sentence?'Isolated-word composition.':'First five distinct suggestions scored.'),
+        id,label:label+' · '+entry.label,version,candidates:sentence?1:5,methodLabel,website,source,
+        configuration:configuration+' '+(method==='editor'?'Direct engine document API.':sentence?'Isolated-word composition.':'First five distinct suggestions scored.'),
       });
       set.observations[id]={
         summary:result.summary,categories:result.categories,available:true,
-        observedLabel:'Observed 6 Dec 2026',errors:{},
+        observedLabel,errors:{},
         outputs:set.cases.map(test=>sentence?[result.outputs[test.id]]:entry.words[test.id]),
       };
     }
@@ -106,7 +116,7 @@ function renderTable(){
     if(score&&score[metric]!==last){rank=i+1;last=score[metric];}
     tr.append(make('td',score?String(rank):'—','source-rank'));
     const name=make('th');name.scope='row';
-    name.append(toolName(p),make('span',compact?(s.kind==='sentence'?(p.methodLabel?'0.1.7 · '+p.methodLabel:p.mode==='editor'?'Editor typing':'Word composition'):(p.kind==='External cloud snapshot'?'Saved snapshot':p.version)):p.version+' · '+(p.id==='current'?'Latest recorded engine':p.kind)));
+    name.append(toolName(p),make('span',compact?(s.kind==='sentence'?(p.methodLabel?p.version+' · '+p.methodLabel:p.mode==='editor'?'Editor typing':'Word composition'):(p.kind==='External cloud snapshot'?'Saved snapshot':p.version)):p.version+' · '+(p.id==='current'?'Latest recorded engine':p.kind)));
     const observed=make('small',o.observedLabel??(o.observedAt?'Observed '+observedRange(o):'No capture for this set'));
     if(o.observedAt){const time=make('time',observed.textContent);time.dateTime=o.observedAt;observed.replaceChildren(time);}
     name.append(observed);tr.append(name);
