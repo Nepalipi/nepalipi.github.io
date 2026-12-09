@@ -142,12 +142,6 @@ for (const button of document.querySelectorAll('.renderer-switch button[data-ren
     if (controller) renderSuggestions(controller.getState());
   });
 }
-for (const button of document.querySelectorAll('[data-theme-choice]')) {
-  button.addEventListener('click', () => {
-    document.documentElement.dataset.theme = button.dataset.themeChoice;
-    for (const item of document.querySelectorAll('[data-theme-choice]')) item.setAttribute('aria-pressed', String(item === button));
-  });
-}
 $('enabled').addEventListener('change', event => {
   controller?.update({ enabled: event.target.checked });
 });
