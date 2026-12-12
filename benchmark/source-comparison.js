@@ -50,7 +50,7 @@ for(const set of suites){
       const profileLabel=profileLabels?.[entry.key]??entry.label;
       set.providers.push({
         id,label:label+' · '+profileLabel,version,candidates:sentence?1:5,methodLabel,website,source,
-        experimental:tool==='transliterationlm',
+        keyboardApp:tool==='neptype-018',experimental:tool==='transliterationlm',
         configuration:configuration+' '+(method==='editor'?'Direct engine document API.':sentence?'Isolated-word composition.':'First five distinct suggestions scored.'),
       });
       set.observations[id]={
@@ -67,7 +67,7 @@ for(const set of suites){
     const adapt=score=>sentence?score:{...score,first:score.exact,firstCount:score.exactCount};
     set.providers.push({
       id,label:androidNames[entry.key]??entry.label,version:entry.key==='gboard'?'18.8.3':entry.release,
-      candidates:1,methodLabel:'Android typing',
+      keyboardApp:true,candidates:1,methodLabel:'Android typing',
       website:'https://play.google.com/store/apps/details?id='+entry.package,
       configuration:entry.release+' · '+entry.mode+' · Android 11 ARM64',
     });
@@ -83,14 +83,12 @@ const toolType=()=>$('comparison-type')?.value??'all';
 const providers=()=>(suite().providers??data.providers).filter(p=>{
   if(!compact)return true;
   if(['previous','writer-2.2'].includes(p.id))return false;
-  return toolType()==='all'||p.id.startsWith('android-')===(toolType()==='keyboards');
+  return toolType()==='all'||Boolean(p.keyboardApp)===(toolType()==='keyboards');
 }).map(p=>p.id==='current'?{...p,label:'Nepalipi',experimental:compact}:p);
 let sortKey='first';
 const metrics=()=>suite().kind==='sentence'
   ?[['exact','Exact sentence'],['wer','Word error ↓'],['cer','Character error ↓']]
   :[['first','First match'],['withinThree','Within three'],['withinFive','Within five'],['cer','Character error ↓']];
-const keyboardOnly=()=>toolType()==='keyboards'&&suite().kind!=='sentence';
-const unavailable=key=>keyboardOnly()&&['withinThree','withinFive'].includes(key);
 const make=(tag,text,className)=>{
   const el=document.createElement(tag);
   if(text!==undefined)el.textContent=text;
@@ -159,10 +157,9 @@ function renderTable(){
       name.append(observed);
     }
     tr.append(name);
-    if(!score){const td=make('td','Not captured','source-unavailable');td.colSpan=s.kind==='sentence'?3:keyboardOnly()?2:4;tr.append(td);return tr;}
+    if(!score){const td=make('td','Not captured','source-unavailable');td.colSpan=s.kind==='sentence'?3:4;tr.append(td);return tr;}
     for(const [key,count] of s.kind==='sentence'?[['exact','exactCount'],['wer',null],['cer',null]]:[['first','firstCount'],['withinThree','withinThreeCount'],['withinFive','withinFiveCount'],['cer',null]]){
       const td=make('td');td.dataset.metric=key;
-      if(compact&&unavailable(key))td.hidden=true;
       if(key===metric)td.className='ranked-metric';
       if(!Number.isFinite(score[key])){
         td.append(make('strong','—'),make('small','Unmeasured'));
@@ -212,15 +209,14 @@ function renderContext(s){
   $('score-direction').textContent=['cer','wer'].includes(metric)
     ? 'Lower error rates are better'
     : sentence ? 'More exact sentence matches are better' : 'Higher match rates are better';
-  document.body.dataset.tools=toolType();
-  $('typing-note').hidden=toolType()==='keyboards';
+  $('neptype-note').hidden=toolType()==='typing';
   $('keyboard-note').hidden=toolType()==='typing';
   const columns=metrics();
   headers.forEach((header,i)=>{
     if(i<2)return;
     const column=columns[i-2];
     header.removeAttribute('aria-sort');
-    header.hidden=!column||unavailable(column[0]);
+    header.hidden=!column;
     if(header.hidden){header.replaceChildren();return;}
     const [key,label]=column;
     let button=header.querySelector('button');
@@ -249,7 +245,7 @@ function renderContext(s){
 }
 function selectSet(){
   if(compact){
-    if(!metrics().some(([key])=>key===sortKey)||unavailable(sortKey))sortKey=metrics()[0][0];
+    if(!metrics().some(([key])=>key===sortKey))sortKey=metrics()[0][0];
   }else options('comparison-category',[['all','All categories'],...suite().categories.map(c=>[c,c])]);
   renderTable();
 }

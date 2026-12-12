@@ -102,7 +102,7 @@ body:not([data-results=ready]) #words-panel { display: none; }
 :is(.source-table, .sticky-source-table) th > small { display: none; }
 .source-table tbody tr:hover :is(th,td) { background: var(--hover); }
 .source-table .source-unavailable { color: var(--muted); font-size: 14px; }
-body[data-kind=word]:not([data-tools=keyboards]) :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 30%; }
+body[data-kind=word] :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 30%; }
 .dataset-note, .comparison-summary { margin: 0; padding: 13px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .comparison-summary:empty { display: none; }
 .source-note { margin: 13px 3px 26px; color: var(--muted); font-size: 12px; line-height: 1.8; }
@@ -265,9 +265,9 @@ body[data-kind=sentence] .word-grid tr > :first-child { min-width: var(--word-in
   :is(.source-table, .sticky-source-table) th > span { margin-top: 3px; font-size: clamp(10px, 2.8vw, 12px); line-height: 1.4; }
   .source-table td > strong { font-size: clamp(15px, 4.1vw, 18px); letter-spacing: -.4px; }
   .source-table td > small { margin-top: 4px; font-size: clamp(10px, 2.55vw, 11px); line-height: 1.35; overflow-wrap: break-word; }
-  body[data-kind=word]:not([data-tools=keyboards]) .source-table td > strong { font-size: clamp(11px, 3.48vw, 17px); }
-  body[data-kind=word]:not([data-tools=keyboards]) .score-sort { overflow-wrap: anywhere; }
-  body[data-kind=word]:not([data-tools=keyboards]) :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 32%; }
+  body[data-kind=word] .source-table td > strong { font-size: clamp(11px, 3.48vw, 17px); }
+  body[data-kind=word] .score-sort { overflow-wrap: anywhere; }
+  body[data-kind=word] :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 32%; }
   .source-note { margin-bottom: 20px; font-size: 11px; }
   #words { font-size: 20px; }
   .results-heading { gap: 10px; }
