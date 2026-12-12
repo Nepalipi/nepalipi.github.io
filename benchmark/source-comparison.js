@@ -21,6 +21,12 @@ const [{default:data},{default:sentences},{default:nepType},{default:translitera
 });
 const suites=sentences?[...data.suites,sentenceSuite(sentences)]:data.suites;
 const cloudVerificationDate='7 Dec 2026';
+// Keep the original short labels in the frozen Android downloads.
+const androidNames={
+  gboard:'Gboard - the Google Keyboard',
+  desh:'Nepali Keyboard (Desh Global)',
+  hamro:'Hamro Nepali Keyboard',
+};
 const published=[
   {id:'neptype-018',label:'NepType',version:'0.1.8',entries:nepType,website:'https://neptype.com/',
     source:'https://github.com/Nepalipi/transliteration-benchmark/issues/2',observedLabel:'Observed 8 Dec 2026',
@@ -60,7 +66,7 @@ for(const set of suites){
     const {categories,...summary}=track.scores[set.id];
     const adapt=score=>sentence?score:{...score,first:score.exact,firstCount:score.exactCount};
     set.providers.push({
-      id,label:entry.label,version:entry.key==='gboard'?'18.8.3':entry.release,
+      id,label:androidNames[entry.key]??entry.label,version:entry.key==='gboard'?'18.8.3':entry.release,
       candidates:1,methodLabel:'Android typing',
       website:'https://play.google.com/store/apps/details?id='+entry.package,
       configuration:entry.release+' · '+entry.mode+' · Android 11 ARM64',
