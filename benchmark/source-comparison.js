@@ -9,7 +9,7 @@ const [{default:data},{default:sentences},{default:nepType},{default:translitera
   compact?import('./long-sentences-2.4.8-v2.js'):Promise.resolve({default:null}),
   compact?import('./neptype-0.1.8-v1.js'):Promise.resolve({default:[]}),
   compact?import('./transliterationlm-v1.js'):Promise.resolve({default:[]}),
-  compact?import('./android-2026-12-12-v1.js'):Promise.resolve({default:[]})
+  compact?import('./android-2026-12-12-v2.js'):Promise.resolve({default:[]})
 ]).catch(error=>{
   const status=$('benchmark-status');
   if(status){
@@ -66,7 +66,7 @@ for(const set of suites){
     const {categories,...summary}=track.scores[set.id];
     const adapt=score=>sentence?score:{...score,first:score.exact,firstCount:score.exactCount};
     set.providers.push({
-      id,label:androidNames[entry.key]??entry.label,version:entry.key==='gboard'?'18.8.3':entry.release,
+      id,label:androidNames[entry.key]??entry.label,version:entry.key==='gboard'?'18.8.3':entry.key==='indic'?entry.release+' · Predictive':entry.release,
       keyboardApp:true,candidates:1,methodLabel:'Android typing',
       website:'https://play.google.com/store/apps/details?id='+entry.package,
       configuration:entry.release+' · '+entry.mode+' · Android 11 ARM64',
