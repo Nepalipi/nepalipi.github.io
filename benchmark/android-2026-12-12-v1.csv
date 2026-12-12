@@ -1,0 +1,21 @@
+Keyboard,Release,Mode,Suite,Inputs,Exact matches,Exact rate,Word error rate,Character error rate
+Gboard,18.8.3.1022711984-release-arm64-v8a,Nepali (Nepal) abc → नेपाली,balanced-2000,2000,900,0.45,0.55,0.19687582388610597
+Gboard,18.8.3.1022711984-release-arm64-v8a,Nepali (Nepal) abc → नेपाली,public-full,4092,1834,0.44819159335288367,0.5518084066471163,0.2002186776434268
+Gboard,18.8.3.1022711984-release-arm64-v8a,Nepali (Nepal) abc → नेपाली,frequent-2000,2000,1115,0.5575,0.4425,0.15997237886983542
+Gboard,18.8.3.1022711984-release-arm64-v8a,Nepali (Nepal) abc → नेपाली,entities-2000,2000,669,0.3345,0.6655,0.25583740594213017
+Gboard,18.8.3.1022711984-release-arm64-v8a,Nepali (Nepal) abc → नेपाली,long-sentences,120,12,0.1,0.13971146545178437,0.030207280080889787
+Desh,17.7.6,Nepali phonetic,balanced-2000,2000,639,0.3195,0.6805,0.2224858310267563
+Desh,17.7.6,Nepali phonetic,public-full,4092,1309,0.31989247311827956,0.6801075268817204,0.22148622142191068
+Desh,17.7.6,Nepali phonetic,frequent-2000,2000,865,0.4325,0.5675,0.12961684501208146
+Desh,17.7.6,Nepali phonetic,entities-2000,2000,406,0.203,0.797,0.34972847168347554
+Desh,17.7.6,Nepali phonetic,long-sentences,120,0,0.0,0.2987851176917236,0.0676820020222447
+Hamro,5.4.4,Unicode Transliteration,balanced-2000,2000,247,0.1235,0.8765,0.3221511896131286
+Hamro,5.4.4,Unicode Transliteration,public-full,4092,496,0.12121212121212122,0.8787878787878788,0.32551932600167216
+Hamro,5.4.4,Unicode Transliteration,frequent-2000,2000,305,0.1525,0.8475,0.26465680915942696
+Hamro,5.4.4,Unicode Transliteration,entities-2000,2000,177,0.0885,0.9115,0.4112490302560124
+Hamro,5.4.4,Unicode Transliteration,long-sentences,120,0,0.0,0.6279422930903569,0.18648887765419617
+Indic Keyboard,4.0.1-offline,Nepali Transliteration (−1407568899),balanced-2000,2000,1,0.0005,0.9995,1.1974299835255353
+Indic Keyboard,4.0.1-offline,Nepali Transliteration (−1407568899),public-full,4092,1,0.00024437927663734115,0.9997556207233627,1.1950356890232139
+Indic Keyboard,4.0.1-offline,Nepali Transliteration (−1407568899),frequent-2000,2000,1,0.0005,0.9995,1.2300523499971237
+Indic Keyboard,4.0.1-offline,Nepali Transliteration (−1407568899),entities-2000,2000,0,0.0,1.0,1.1502482159478746
+Indic Keyboard,4.0.1-offline,Nepali Transliteration (−1407568899),long-sentences,120,0,0.0,0.9988610478359908,1.0358948432760364

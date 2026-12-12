@@ -277,6 +277,11 @@ body[data-kind=sentence] .word-grid tr > :first-child { min-width: var(--word-in
   body[data-kind=sentence] .word-grid :is(th,td) { min-width: min(300px, calc(100vw - 56px)); }
   body[data-kind=sentence] .word-grid tr > :first-child { width: auto; min-width: min(300px, calc(100vw - 56px)); max-width: 380px; }
 }
+@media (max-width: 440px) {
+  /* Insertion-heavy outputs can exceed 100% error. */
+  body[data-kind=sentence] .source-table td > strong { font-size: clamp(12px, 3.65vw, 16px); }
+  body[data-kind=sentence] :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 38%; }
+}
 @media (max-width: 360px) {
   #scores-panel { padding-inline: 8px; }
   :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 42%; }

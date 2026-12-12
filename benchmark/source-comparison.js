@@ -4,11 +4,12 @@ import {sentenceSuite} from './sentence-comparison.js';
 
 const $=id=>document.getElementById(id);
 const compact=document.body.dataset.comparison==='compact';
-const [{default:data},{default:sentences},{default:nepType},{default:transliterationLM}]=await Promise.all([
+const [{default:data},{default:sentences},{default:nepType},{default:transliterationLM},{default:android}]=await Promise.all([
   import(compact?'./large-comparison-2.4.8-v2.js':'./source-comparison-2.4.8-v2.js'),
   compact?import('./long-sentences-2.4.8-v2.js'):Promise.resolve({default:null}),
   compact?import('./neptype-0.1.8-v1.js'):Promise.resolve({default:[]}),
-  compact?import('./transliterationlm-v1.js'):Promise.resolve({default:[]})
+  compact?import('./transliterationlm-v1.js'):Promise.resolve({default:[]}),
+  compact?import('./android-2026-12-12-v1.js'):Promise.resolve({default:[]})
 ]).catch(error=>{
   const status=$('benchmark-status');
   if(status){
@@ -52,6 +53,23 @@ for(const set of suites){
         outputs:set.cases.map(test=>sentence?[result.outputs[test.id]]:entry.words[test.id]),
       };
     }
+  }
+  for(const entry of android){
+    const id='android-'+entry.key;
+    const track=sentence?entry.sentences:entry.words;
+    const {categories,...summary}=track.scores[set.id];
+    const adapt=score=>sentence?score:{...score,first:score.exact,firstCount:score.exactCount};
+    set.providers.push({
+      id,label:entry.label,version:entry.key==='gboard'?'18.8.3':entry.release,
+      candidates:1,methodLabel:'Android typing',
+      website:'https://play.google.com/store/apps/details?id='+entry.package,
+      configuration:entry.release+' · '+entry.mode+' · Android 11 ARM64',
+    });
+    set.observations[id]={
+      available:true,observedLabel:'Observed 12 Dec 2026',errors:{},summary:adapt(summary),
+      categories:Object.fromEntries(Object.entries(categories).map(([k,v])=>[k,adapt(v)])),
+      outputs:set.cases.map(test=>[track.outputs[test.id]]),
+    };
   }
 }
 const withinThree=compact?null:(await import('./within-three-2.4.8-v1.js')).default;
@@ -105,12 +123,16 @@ function renderTable(){
     const score=category==='all'?o.summary:o.categories[category];
     return {p,o,score:score?{...score,...(three?(category==='all'?three.summary:three.categories[category]):{})}:null};
   });
-  rows.sort((a,b)=>(!a.score||!b.score)?Number(!a.score)-Number(!b.score):['cer','wer'].includes(metric)?a.score[metric]-b.score[metric]:b.score[metric]-a.score[metric]);
+  const measured=row=>Number.isFinite(row.score?.[metric]);
+  const direction=['cer','wer'].includes(metric)?1:-1;
+  rows.sort((a,b)=>measured(a)&&measured(b)
+    ?direction*(a.score[metric]-b.score[metric]):Number(measured(b))-Number(measured(a)));
   let last=null,rank=0;
   $('comparison-rows').replaceChildren(...rows.map(({p,o,score},i)=>{
     const tr=make('tr');tr.dataset.source=p.id;
-    if(score&&score[metric]!==last){rank=i+1;last=score[metric];}
-    tr.append(make('td',score?String(rank):'—','source-rank'));
+    const ranked=Number.isFinite(score?.[metric]);
+    if(ranked&&score[metric]!==last){rank=i+1;last=score[metric];}
+    tr.append(make('td',ranked?String(rank):'—','source-rank'));
     const name=make('th');name.scope='row';
     const metadata=compact?(s.kind==='sentence'?(p.methodLabel?p.version+' · '+p.methodLabel:p.mode==='editor'?'Editor typing':'Word composition'):(p.kind==='External cloud snapshot'?cloudVerificationDate:p.version)):p.version+' · '+(p.id==='current'?'Latest recorded engine':p.kind);
     name.append(toolName(p),toolMetadata(p,'span',metadata));
@@ -123,9 +145,14 @@ function renderTable(){
     if(!score){const td=make('td','Not captured','source-unavailable');td.colSpan=s.kind==='sentence'?3:compact&&metric!=='cer'?3:4;tr.append(td);return tr;}
     for(const [key,count] of s.kind==='sentence'?[['exact','exactCount'],['wer',null],['cer',null]]:[['first','firstCount'],['withinThree','withinThreeCount'],['withinFive','withinFiveCount'],['cer',null]]){
       const td=make('td');td.dataset.metric=key;
+      if(key===metric)td.className='ranked-metric';
+      if(!Number.isFinite(score[key])){
+        td.append(make('strong','—'),make('small','Unmeasured'));
+        tr.append(td);
+        continue;
+      }
       td.append(make('strong',percent(score[key])));
       td.append(make('small',count?score[count]+'/'+score.n+(s.kind==='sentence'?' sentences':' words'):key==='wer'?'Word edits / reference words':s.kind==='sentence'?'Character edits / reference characters':'First-output edits / characters'));
-      if(key===metric)td.className='ranked-metric';
       tr.append(td);
     }
     if(score.errors)name.append(make('small',score.errors+' recorded errors'));
