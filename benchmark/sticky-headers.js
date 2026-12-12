@@ -9,7 +9,11 @@ for (const table of document.querySelectorAll('.source-table')) {
   const viewport = document.createElement('div');
   viewport.className = 'sticky-table-header';
   viewport.setAttribute('aria-hidden', 'true');
-  viewport.inert = true;
+  // The original buttons own keyboard focus. The sticky copy only forwards pointer clicks.
+  viewport.addEventListener('click', event => {
+    const target = event.target.closest('[data-sort]');
+    if (target) table.tHead.querySelector(`button[data-sort="${target.dataset.sort}"]`)?.click();
+  });
 
   const mirror = document.createElement('table');
   mirror.className = 'sticky-' + table.className;
@@ -23,6 +27,13 @@ for (const table of document.querySelectorAll('.source-table')) {
 
   function syncHorizontal() {
     viewport.scrollLeft = scroller.scrollLeft;
+  }
+
+  function syncFocus() {
+    const key = table.tHead.querySelector(':focus')?.dataset.sort;
+    for (const label of columns.querySelectorAll('[data-sort]')) {
+      label.classList.toggle('focused', label.dataset.sort === key);
+    }
   }
 
   function syncHeader() {
@@ -42,11 +53,22 @@ for (const table of document.querySelectorAll('.source-table')) {
     }));
     const row = head.rows[0]?.cloneNode(true);
     row?.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
+    for (const button of row?.querySelectorAll('button[data-sort]') ?? []) {
+      const label = document.createElement('span');
+      label.className = button.className;
+      label.dataset.sort = button.dataset.sort;
+      label.title = button.title;
+      label.textContent = button.textContent;
+      button.replaceWith(label);
+    }
     columns.replaceChildren(...(row ? [row] : []));
+    syncFocus();
     wrapper.dataset.ready = '';
     syncHorizontal();
   }
 
+  table.tHead.addEventListener('focusin', syncFocus);
+  table.tHead.addEventListener('focusout', syncFocus);
   const sizes = new ResizeObserver(syncHeader);
   sizes.observe(table);
   sizes.observe(table.tHead);

@@ -73,7 +73,18 @@ for(const set of suites){
   }
 }
 const withinThree=compact?null:(await import('./within-three-2.4.8-v1.js')).default;
-const providers=()=>(suite().providers??data.providers).filter(p=>!compact||!['previous','writer-2.2'].includes(p.id)).map(p=>p.id==='current'?{...p,label:'Nepalipi',experimental:compact}:p);
+const toolType=()=>$('comparison-type')?.value??'all';
+const providers=()=>(suite().providers??data.providers).filter(p=>{
+  if(!compact)return true;
+  if(['previous','writer-2.2'].includes(p.id))return false;
+  return toolType()==='all'||p.id.startsWith('android-')===(toolType()==='keyboards');
+}).map(p=>p.id==='current'?{...p,label:'Nepalipi',experimental:compact}:p);
+let sortKey='first';
+const metrics=()=>suite().kind==='sentence'
+  ?[['exact','Exact sentence'],['wer','Word error ↓'],['cer','Character error ↓']]
+  :[['first','First match'],['withinThree','Within three'],['withinFive','Within five'],['cer','Character error ↓']];
+const keyboardOnly=()=>toolType()==='keyboards'&&suite().kind!=='sentence';
+const unavailable=key=>keyboardOnly()&&['withinThree','withinFive'].includes(key);
 const make=(tag,text,className)=>{
   const el=document.createElement(tag);
   if(text!==undefined)el.textContent=text;
@@ -114,7 +125,7 @@ function renderWord(){
   }));
 }
 function renderTable(){
-  const s=suite(),category=$('comparison-category')?.value??'all',metric=$('comparison-metric').value;
+  const s=suite(),category=$('comparison-category')?.value??'all',metric=compact?sortKey:$('comparison-metric').value;
   const cases=category==='all'?s.cases:s.cases.filter(c=>c.category===category);
   if(compact){document.body.dataset.metric=metric;document.body.dataset.kind=s.kind??'word';}
   const added=withinThree?.suites.find(set=>set.id===s.id);
@@ -142,9 +153,10 @@ function renderTable(){
       name.append(observed);
     }
     tr.append(name);
-    if(!score){const td=make('td','Not captured','source-unavailable');td.colSpan=s.kind==='sentence'?3:compact&&metric!=='cer'?3:4;tr.append(td);return tr;}
+    if(!score){const td=make('td','Not captured','source-unavailable');td.colSpan=s.kind==='sentence'?3:keyboardOnly()?2:4;tr.append(td);return tr;}
     for(const [key,count] of s.kind==='sentence'?[['exact','exactCount'],['wer',null],['cer',null]]:[['first','firstCount'],['withinThree','withinThreeCount'],['withinFive','withinFiveCount'],['cer',null]]){
       const td=make('td');td.dataset.metric=key;
+      if(compact&&unavailable(key))td.hidden=true;
       if(key===metric)td.className='ranked-metric';
       if(!Number.isFinite(score[key])){
         td.append(make('strong','—'),make('small','Unmeasured'));
@@ -152,7 +164,11 @@ function renderTable(){
         continue;
       }
       td.append(make('strong',percent(score[key])));
-      td.append(make('small',count?score[count]+'/'+score.n+(s.kind==='sentence'?' sentences':' words'):key==='wer'?'Word edits / reference words':s.kind==='sentence'?'Character edits / reference characters':'First-output edits / characters'));
+      if(compact&&count&&s.kind!=='sentence'){
+        const total=make('small',score[count]+'/');
+        total.append(make('wbr'),score.n+' words');
+        td.append(total);
+      }else td.append(make('small',count?score[count]+'/'+score.n+(s.kind==='sentence'?' sentences':' words'):key==='wer'?'Word edits / reference words':s.kind==='sentence'?'Character edits / reference characters':'First-output edits / characters'));
       tr.append(td);
     }
     if(score.errors)name.append(make('small',score.errors+' recorded errors'));
@@ -186,17 +202,33 @@ function renderTable(){
 function renderContext(s){
   const sentence=s.kind==='sentence',headers=document.querySelectorAll('.source-table thead th');
   $('public-word-sources').hidden=s.id!=='public-full';
-  const metric=$('comparison-metric').value;
+  const metric=compact?sortKey:$('comparison-metric').value;
   $('score-direction').textContent=['cer','wer'].includes(metric)
     ? 'Lower error rates are better'
     : sentence ? 'More exact sentence matches are better' : 'Higher match rates are better';
-  const keys=sentence?['exact','wer','cer']:['first','withinThree','withinFive','cer'];
+  document.body.dataset.tools=toolType();
+  $('typing-note').hidden=toolType()==='keyboards';
+  $('keyboard-note').hidden=toolType()==='typing';
+  const columns=metrics();
   headers.forEach((header,i)=>{
+    if(i<2)return;
+    const column=columns[i-2];
     header.removeAttribute('aria-sort');
-    if(i>=2&&keys[i-2]===metric)header.setAttribute('aria-sort',['cer','wer'].includes(metric)?'ascending':'descending');
+    header.hidden=!column||unavailable(column[0]);
+    if(header.hidden){header.replaceChildren();return;}
+    const [key,label]=column;
+    let button=header.querySelector('button');
+    if(!button){
+      button=make('button',label,'score-sort');
+      button.type='button';
+      header.replaceChildren(button);
+    }
+    button.textContent=label;
+    button.dataset.sort=key;
+    button.title='Rank by '+label.replace(' ↓','').toLowerCase();
+    button.classList.toggle('active',key===metric);
+    if(key===metric)header.setAttribute('aria-sort',['cer','wer'].includes(metric)?'ascending':'descending');
   });
-  for(const [i,text] of (sentence?['Exact sentence','Word error ↓','Character error ↓']:['First match','Within three','Within five']).entries())headers[i+2].textContent=text;
-  headers[5].hidden=sentence;
   $('words').textContent=sentence?'Sentence by sentence':'Word by word';
   $('word-search-label').textContent=sentence?'Find a sentence':'Find a word';
   $('word-empty').textContent=sentence?'No sentences match this search.':'No words match this search.';
@@ -211,21 +243,27 @@ function renderContext(s){
 }
 function selectSet(){
   if(compact){
-    const previous=$('comparison-metric').value;
-    const metrics=suite().kind==='sentence'?[['exact','Exact sentence'],['wer','Word error'],['cer','Character error']]:[['first','First match'],['withinThree','Within three'],['withinFive','Within five'],['cer','Character error']];
-    options('comparison-metric',metrics);
-    if(metrics.some(([key])=>key===previous))$('comparison-metric').value=previous;
+    if(!metrics().some(([key])=>key===sortKey)||unavailable(sortKey))sortKey=metrics()[0][0];
   }else options('comparison-category',[['all','All categories'],...suite().categories.map(c=>[c,c])]);
   renderTable();
 }
 options('comparison-set',suites.map(s=>[s.id,s.label+' · '+s.cases.length+(s.kind==='sentence'?' sentences':' words')]));
 if(compact){
-  const requested=new URLSearchParams(location.search).get('suite');
+  const params=new URLSearchParams(location.search);
+  const requested=params.get('suite');
+  if(['typing','keyboards'].includes(params.get('type')))$('comparison-type').value=params.get('type');
+  $('comparison-type').addEventListener('change',selectSet);
+  document.querySelector('.source-table thead').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-sort]');
+    if(!button)return;
+    sortKey=button.dataset.sort;
+    renderTable();
+  });
   if(suites.some(s=>s.id===requested))$('comparison-set').value=requested;
 }
 $('comparison-set').addEventListener('change',selectSet);
 $('comparison-category')?.addEventListener('change',renderTable);
-$('comparison-metric').addEventListener('change',renderTable);
+$('comparison-metric')?.addEventListener('change',renderTable);
 $('comparison-word')?.addEventListener('change',renderWord);
 selectSet();
 if(compact){

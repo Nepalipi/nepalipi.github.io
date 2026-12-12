@@ -24,11 +24,11 @@
   <meta name="twitter:image:alt" content="First-suggestion accuracy on 4,092 public words. NepType 0.1.8 All Nepali 71.41%, TransliterationLM Full 67.18%, Tiny 63.61%, NepType 0.1.8 Mixed 62.02%, Nepalipi 54.08%, Google Input Tools 34.31%, Quillpad 33.33%. NepType’s dictionary contains benchmark reference spellings.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/benchmark/simple.css?v=android-20261212">
+  <link rel="stylesheet" href="/benchmark/simple.css?v=tool-type-20261212">
   <link rel="stylesheet" href="/benchmark/select.css">
   <link rel="stylesheet" href="/benchmark/appearance.css?v=balanced-hero-20261209">
-  <script type="module" src="/benchmark/source-comparison.js?v=android-20261212"></script>
-  <script type="module" src="/benchmark/sticky-headers.js"></script>
+  <script type="module" src="/benchmark/source-comparison.js?v=tool-type-20261212"></script>
+  <script type="module" src="/benchmark/sticky-headers.js?v=tool-type-20261212"></script>
   <link rel="stylesheet" href="/appearance.css?v=header-button-20261209">
   <link rel="stylesheet" href="/site-footer.css?v=20261209">
 </head>
@@ -45,12 +45,12 @@
     <div class="panel-heading"><h2 id="scores-heading">Aggregate scores</h2><span id="score-direction">Higher match rates are better</span></div>
     <div class="comparison-toolbar" role="group" aria-label="Score filters" inert>
       <label><span>Test set</span><select id="comparison-set"><button type="button"><selectedcontent></selectedcontent></button><option value="balanced-2000">Balanced public sample · 2000 words</option><option value="public-full">Public union: test + 7 validation names · 4092 words</option><option value="frequent-2000">Frequent-word corpus · 2000 words</option><option value="entities-2000">Named entities: test + 7 validation inputs · 2000 words</option><option value="long-sentences">Long everyday sentences · 120 sentences</option></select></label>
-      <label id="ranking-filter">Score ranking<select id="comparison-metric"><button type="button"><selectedcontent></selectedcontent></button><option value="first">First match</option><option value="withinThree">Within three</option><option value="withinFive">Within five</option><option value="cer">Character error</option></select></label>
+      <label><span>Tool type</span><select id="comparison-type"><button type="button"><selectedcontent></selectedcontent></button><option value="all">All tools</option><option value="typing">Typing tools</option><option value="keyboards">Nepali keyboard apps</option></select></label>
     </div>
     <p id="comparison-scope" hidden></p>
     <p id="benchmark-status" class="benchmark-status" role="status" hidden></p>
     <div class="simple-source-scroll" tabindex="0" role="region" aria-label="Source scores, scroll for more metrics"><table class="source-table" aria-label="Word suggestion comparison" aria-describedby="dataset-note">
-      <thead><tr><th scope="col" class="rank-heading">Rank</th><th scope="col">Engine</th><th scope="col" aria-sort="descending">First match</th><th scope="col">Within three</th><th scope="col">Within five</th><th scope="col" class="error-heading">Character error ↓</th></tr></thead>
+      <thead><tr><th scope="col" class="rank-heading">Rank</th><th scope="col">Tool</th><th scope="col" aria-sort="descending">First match</th><th scope="col">Within three</th><th scope="col">Within five</th><th scope="col" class="error-heading">Character error ↓</th></tr></thead>
       <!-- Default balanced sample from the frozen benchmark. Replaced when the interactive data is ready. -->
       <tbody id="comparison-rows">
         <tr data-source="neptype-018-all-nepali-words"><td class="source-rank">1</td><th scope="row"><strong><a href="https://neptype.com/">NepType · All Nepali</a></strong><span>0.1.8</span><small>Observed 8 Dec 2026</small></th><td data-metric="first" class="ranked-metric"><strong>71.55%</strong><small>1431/2000 words</small></td><td data-metric="withinThree"><strong>85.00%</strong><small>1700/2000 words</small></td><td data-metric="withinFive"><strong>91.70%</strong><small>1834/2000 words</small></td><td data-metric="cer"><strong>7.83%</strong><small>First-output edits / characters</small></td></tr>
@@ -71,8 +71,8 @@
       </tbody>
     </table></div>
     <p id="dataset-note" class="dataset-note"><span id="comparison-caption">2000 words · same inputs and references</span> <span class="word-source"> · Word tests based on <a href="https://aclanthology.org/2023.findings-emnlp.4/">AI4Bharat’s Aksharantar Nepali test set</a>.<span id="public-word-sources" hidden> The full set contains 4,085 unique inputs from Aksharantar and seven additional Wikidata names.</span></span></p>
-    <p class="dataset-note">The public sets informed NepType 0.1.8 development. Its dictionary contains the benchmark’s word references. <a href="https://github.com/Nepalipi/transliteration-benchmark/issues/2#issuecomment-7542816080">Read the verification</a>.</p>
-    <p class="dataset-note">Android rows show the text committed with Space. We didn’t measure alternative suggestions, so those ranks show a dash. <a href="#android-method">How we tested the keyboards</a></p>
+    <p class="dataset-note" id="typing-note">The public sets informed NepType 0.1.8 development. Its dictionary contains the benchmark’s word references. <a href="https://github.com/Nepalipi/transliteration-benchmark/issues/2#issuecomment-7542816080">Read the verification</a>.</p>
+    <p class="dataset-note" id="keyboard-note">Android rows show the text committed with Space. We didn’t measure alternative suggestions. <a href="#android-method">How we tested the keyboards</a></p>
     <p id="comparison-summary" class="comparison-summary" role="status" aria-live="polite"></p>
     </section>
     <p class="source-note" id="source-note" hidden>We tested Nepalipi by typing in its editor. Android keyboards received complete sentences through on-screen taps. Other rows use isolated-word composition or NepType’s document API. The method is listed under each tool’s name.</p>

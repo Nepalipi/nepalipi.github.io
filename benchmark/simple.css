@@ -69,6 +69,13 @@ body:not([data-results=ready]) #words-panel { display: none; }
   pointer-events: none;
 }
 .sticky-table-header table { table-layout: fixed; }
+:is(.source-table, .sticky-source-table) thead .score-sort {
+  display: block; width: 100%; padding: 4px 0; margin: 0; border: 0;
+  background: none; color: inherit; font: inherit; text-align: right;
+  cursor: pointer; pointer-events: auto;
+}
+.score-sort:hover, .score-sort.active { text-decoration: underline; text-underline-offset: 3px; }
+.sticky-source-table .score-sort.focused { outline: 2px solid var(--accent); outline-offset: 1px; }
 .sticky-table[data-ready] > :first-child thead { opacity: 0; }
 :is(.source-table, .sticky-source-table) thead th { padding: 11px 12px; border-bottom: 1px solid var(--table-grid); color: var(--text); background: var(--header-bg); font-size: 12px; font-weight: 750; font-synthesis: weight; text-align: right; }
 :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 38%; padding-left: 12px; text-align: left; }
@@ -95,8 +102,7 @@ body:not([data-results=ready]) #words-panel { display: none; }
 :is(.source-table, .sticky-source-table) th > small { display: none; }
 .source-table tbody tr:hover :is(th,td) { background: var(--hover); }
 .source-table .source-unavailable { color: var(--muted); font-size: 14px; }
-body[data-kind=word]:not([data-metric=cer]) :is(.source-table, .sticky-source-table) :is(.error-heading,[data-metric=cer]) { display: none; }
-body[data-kind=word][data-metric=cer] :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 30%; }
+body[data-kind=word]:not([data-tools=keyboards]) :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 30%; }
 .dataset-note, .comparison-summary { margin: 0; padding: 13px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .comparison-summary:empty { display: none; }
 .source-note { margin: 13px 3px 26px; color: var(--muted); font-size: 12px; line-height: 1.8; }
@@ -259,8 +265,9 @@ body[data-kind=sentence] .word-grid tr > :first-child { min-width: var(--word-in
   :is(.source-table, .sticky-source-table) th > span { margin-top: 3px; font-size: clamp(10px, 2.8vw, 12px); line-height: 1.4; }
   .source-table td > strong { font-size: clamp(15px, 4.1vw, 18px); letter-spacing: -.4px; }
   .source-table td > small { margin-top: 4px; font-size: clamp(10px, 2.55vw, 11px); line-height: 1.35; overflow-wrap: break-word; }
-  body[data-kind=word][data-metric=cer] :is(.source-table, .sticky-source-table) { min-width: 590px; }
-  body[data-kind=word][data-metric=cer] :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 26%; }
+  body[data-kind=word]:not([data-tools=keyboards]) .source-table td > strong { font-size: clamp(11px, 3.48vw, 17px); }
+  body[data-kind=word]:not([data-tools=keyboards]) .score-sort { overflow-wrap: anywhere; }
+  body[data-kind=word]:not([data-tools=keyboards]) :is(.source-table, .sticky-source-table) thead th:nth-child(2) { width: 32%; }
   .source-note { margin-bottom: 20px; font-size: 11px; }
   #words { font-size: 20px; }
   .results-heading { gap: 10px; }
