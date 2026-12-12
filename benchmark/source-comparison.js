@@ -171,7 +171,11 @@ function renderTable(){
         const total=make('small',score[count]+'/');
         total.append(make('wbr'),score.n+' words');
         td.append(total);
-      }else td.append(make('small',count?score[count]+'/'+score.n+(s.kind==='sentence'?' sentences':' words'):key==='wer'?'Word edits / reference words':s.kind==='sentence'?'Character edits / reference characters':'First-output edits / characters'));
+      }else if(count){
+        td.append(make('small',score[count]+'/'+score.n+(s.kind==='sentence'?' sentences':' words')));
+      }else if(s.kind==='sentence'){
+        td.append(make('small',key==='wer'?'Word edits / reference words':'Character edits / reference characters'));
+      }
       tr.append(td);
     }
     if(score.errors)name.append(make('small',score.errors+' recorded errors'));
